@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>내가 만드는 나의 삶 (소비편)</title>
+    <style>
+        :root {
+            --primary-color: #4A90E2;
+            --secondary-color: #F5A623;
+            --success-color: #2ECC71;
+            --background-color: #F8F9FA;
+            --text-color: #333333;
+            --card-bg: #FFFFFF;
+        }
+
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, var(--primary-color), #357ABD);
+            color: white;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            font-weight: 800;
+            word-break: keep-all;
+        }
+
+        header p {
+            margin: 15px 0 0 0;
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .intro-card {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            border-left: 5px solid var(--secondary-color);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .quiz-section {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+
+        .question-card {
+            display: none;
+        }
+
+        .question-card.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background-color: #E0E0E0;
+            border-radius: 4px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--primary-color);
+            width: 10%;
+            transition: width 0.3s ease;
+        }
+
+        .question-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #1A1A1A;
+        }
+
+        .options-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .option-item {
+            background: #F1F3F5;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+        }
+
+        .option-item:hover {
+            background: #E9ECEF;
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        /* ◀ 뒤로가기 버튼 스타일 추가 */
+        .quiz-navigation {
+            margin-top: 20px;
+            text-align: left;
+        }
+
+        .btn-back {
+            background-color: #CED4DA;
+            color: #495057;
+            border: none;
+            padding: 10px 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-back:hover {
+            background-color: #ADB5BD;
+            color: #212529;
+        }
+
+        .result-section {
+            display: none;
+            background: var(--card-bg);
+            padding: 35px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .result-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            background-color: #EBF5FF;
+            color: var(--primary-color);
+            border-radius: 20px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .result-title {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            color: #1A1A1A;
+        }
+
+        .result-description {
+            text-align: left;
+            background: #F8F9FA;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+
+        .tip-box {
+            text-align: left;
+            background: #FFF9DB;
+            border-left: 5px solid var(--secondary-color);
+            padding: 20px;
+            border-radius: 0 10px 10px 0;
+            margin-bottom: 30px;
+        }
+
+        .tip-box h4 {
+            margin-top: 0;
+            color: #E67E22;
+            font-size: 1.1rem;
+        }
+
+        .btn-restart {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1rem;
+            font-weight: 700;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-restart:hover {
+            background-color: #357ABD;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 600px) {
+            header h1 { font-size: 1.8rem; }
+            .question-title { font-size: 1.1rem; }
+            .option-item { font-size: 0.95rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>🎮 내가 만드는 나의 삶<br><span style="color: var(--secondary-color);">(소비편)</span></h1>
+        <p>중학생을 위한 스마트 소비 성향 테스트</p>
+    </header>
+
+    <div class="intro-card" id="introBox">
+        <h3>반가워요, 미래의 스마트 소비 주역 여러분! ✋</h3>
+        <p>저는 여러분의 똑똑하고 현명한 소비 생활을 도와줄 소비자 전문가이자, 인생이라는 게임의 <strong>'소비 가이드'</strong>입니다.</p>
+        <p>용돈을 직접 관리하면서 "왜 내 돈은 항상 스치듯 사라질까?", "친구들이 사니까 나도 사야 할까?" 고민한 적이 분명 있을 거예요. 10개의 상황별 퀴즈를 통해 나의 진짜 소비 성향을 파악하고, 멋진 소비 마스터로 레벨업해 볼까요?</p>
+    </div>
+
+    <!-- 퀴즈 섹션 -->
+    <div class="quiz-section" id="quizBox">
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress"></div>
+        </div>
+        
+        <div id="questionsContainer"></div>
+        
+        <!-- 뒤로가기 네비게이션 추가 -->
+        <div class="quiz-navigation">
+            <button id="btnBack" class="btn-back" style="display: none;" onclick="handleBack()">◀ 이전 문제로</button>
+        </div>
+    </div>
+
+    <!-- 결과 섹션 -->
+    <div class="result-section" id="resultBox">
+        <div class="result-badge">TEST 결과 분석</div>
+        <div class="result-title" id="resultTitle">결과 불러오는 중...</div>
+        
+        <div class="result-description" id="resultDesc"></div>
+
+        <div class="tip-box">
+            <h4>💡 소비자 전문가가 전하는 레벨업 비법!</h4>
+            <p id="resultTip">처방전 내용</p>
+        </div>
+
+        <button class="btn-restart" onclick="restartQuiz()">다시 테스트하기 🔄</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        {
+            q: "1. 길을 걷다 우연히 마음에 드는 예쁜 액세서리(나 인형)를 발견했을 때 나의 행동은?",
+            options: [
+                { text: "원래 사려던 게 아니어도 '귀여우니까 일단 사자!' 하고 바로 지갑을 연다.", type: 1 },
+                { text: "친구들에게 자랑하면 부러워할 만한 유명 브랜드 로고가 박힌 것인지 확인한다.", type: 2 },
+                { text: "이번 달 남은 용돈 계산은 미뤄두고 마음에 들면 일단 사고 본다.", type: 3 },
+                { text: "요즘 반 친구들 사이에서 유행하는 아이템인지 보고, 다들 사는 분위기면 따라 산다.", type: 4 },
+                { text: "진짜 나에게 필요한지 생각하고, 인터넷 최저가와 비교해 본 뒤 계획을 세워 산다.", type: 5 }
+            ]
+        },
+        {
+            q: "2. 친구들과 편의점에 간식거리를 사러 갔을 때 나의 모습은?",
+            options: [
+                { text: "눈에 띄는 신상 과자나 젤리가 보이면 계획에 없었어도 덥석 집어 든다.", type: 1 },
+                { text: "친구들에게 '내가 요즘 이 비싼 음료수만 마시잖아'라며 은근히 뽐낸다.", type: 2 },
+                { text: "배가 고프다는 이유로 이것저것 너무 많이 골라 내 용돈 한도를 초과해 버린다.", type: 3 },
+                { text: "SNS에서 숏폼 영상으로 난리 난 '품절 대란 챌린지 과자'를 찾아서 구매한다.", type: 4 },
+                { text: "할인이 되는지 확인하고, '1+1'이나 상품의 가성비를 꼼꼼히 비교해 산다.", type: 5 }
+            ]
+        },
+        {
+            q: "3. 이번에 큰맘 먹고 새 신발(운동화)을 사려고 할 때, 가장 먼저 고려하는 것은?",
+            options: [
+                { text: "신발 가게 매대를 보다가 필이 꽂히는 순간 바로 그 자리에서 결제한다.", type: 1 },
+                { text: "멀리서 봐도 브랜드 마크가 잘 보이고, 친구들이 보기에 부러워할 만한 디자인인지 본다.", type: 2 },
+                { text: "내 용돈으로는 무리지만, 부모님께 조르거나 다음 달 용돈을 가불해서라도 가장 좋은 걸 산다.", type: 3 },
+                { text: "우리 반에서 제일 잘 나가는 친구가 신은 신발이나, 요즘 유행하는 국민 운동화.", type: 4 },
+                { text: "발이 편한지(품질), 가격은 적당한지, 내가 가진 옷들과 잘 어울리는지 다 따져본다.", type: 5 }
+            ]
+        },
+        {
+            q: "4. 스마트폰에 새로운 모바일 게임을 시작했다. 아이템 결제(현질)에 대한 나의 태도는?",
+            options: [
+                { text: "게임하다가 막히거나 멋진 스킨이 보이면 그 순간의 기분에 이끌려 바로 결제한다.", type: 1 },
+                { text: "친구들과 단톡방에서 내 캐릭터의 화려한 유료 장비를 자랑하기 위해 결제한다.", type: 2 },
+                { text: "이번 달 휴대폰 결제 한도가 가득 찰 때까지 아낌없이 아이템을 지른다.", type: 3 },
+                { text: "랭커들이나 인기 유튜버들이 필수로 맞춰야 한다는 장비 세트를 그대로 따라서 결제한다.", type: 4 },
+                { text: "무과금으로 즐기거나, 한 달에 딱 정해둔 예산 안에서만 계획적으로 결제한다.", type: 5 }
+            ]
+        },
+        {
+            q: "5. 학기 초에 사용할 학용품(필통, 필기구 등)을 고를 때 나의 기준은?",
+            options: [
+                { text: "문구점에 구경 갔다가 이뻐 보이는 펜이 있으면 이미 집에 많아도 또 산다.", type: 1 },
+                { text: "친구들이 보았을 때 '와, 너 되게 고급스러운 거 쓴다' 소리가 나오는 수입 제품을 고를 때가 많다.", type: 2 },
+                { text: "필요 이상으로 세트 상품이나 한정판 굿즈 필통을 종류별로 과하게 많이 산다.", type: 3 },
+                { text: "요즘 인기 크리에이터가 써서 내 친구들이 다 필통에 넣고 다니는 바로 그 펜을 산다.", type: 4 },
+                { text: "집에 남은 필기구가 있는지 먼저 확인하고, 부족한 수량만큼만 가성비 좋은 제품으로 산다.", type: 5 }
+            ]
+        },
+        {
+            q: "6. 친한 친구의 생일 선물을 고를 때 나의 행동은?",
+            options: [
+                { text: "미리 준비 안 하고 선물 가게에 가서 눈에 밟히는 예쁜 걸 충동적으로 골라 준다.", type: 1 },
+                { text: "내 경제적 사정보다 '내가 이 정도 금액대의 브랜드를 선물하는 사람이야'를 보여주려 무리한다.", type: 2 },
+                { text: "선물 말고도 내 옷까지 같이 사버려서 결국 그 주에 쓸 돈이 아예 없어진다.", type: 3 },
+                { text: "요즘 중학생 생일 선물 1위 아이템이라는 추천 글을 보고 남들이 다 주는 것을 고른다.", type: 4 },
+                { text: "친구가 평소 필요로 했던 것을 알아내어, 내가 정해둔 예산 범위 내에서 구매한다.", type: 5 }
+            ]
+        },
+        {
+            q: "7. SNS(인스타그램, 틱톡 등)를 하다가 광고나 마켓을 보았을 때 나는?",
+            options: [
+                { text: "'우와 신기하다!' 하고 홀린 듯이 광고 링크를 눌러 금방 결제 완료한다.", type: 1 },
+                { text: "인플루언서들이 들고 찍은 럭셔리한 화장품이나 소품을 나도 사진 찍어 올리려고 산다.", type: 2 },
+                { text: "이미 집에 비슷한 물건이 차고 넘치는데도 '한정 수량'이라는 말에 지갑을 연다.", type: 3 },
+                { text: "내가 좋아하는 셀럽이나 유행 가수가 광고 모델로 나와서 들고 찍은 제품을 그대로 구매한다.", type: 4 },
+                { text: "광고를 보더라도 바로 사지 않고 며칠간 후기(리뷰)를 찾아보며 진짜 좋은지 검증한다.", type: 5 }
+            ]
+        },
+        {
+            q: "8. 옷 쇼핑을 하러 옷가게나 쇼핑몰 앱에 들어갔을 때 나의 모습은?",
+            options: [
+                { text: "세일 문구를 보자마자 신나서 원래 살 생각이 없던 옷까지 여러 벌 장바구니에 담아 결제한다.", type: 1 },
+                { text: "옷의 재질보다 앞면에 큼직하게 박힌 명품/스트리트 브랜드 로고가 더 중요하다.", type: 2 },
+                { text: "예쁜 옷이 너무 많아 정신을 잃고 영혼까지 끌어모아 지갑을 다 털어 쓴다.", type: 3 },
+                { text: "패션 매거진이나 길거리에서 다들 입고 다니는 똑같은 스타일의 유행 패션을 그대로 카피해서 산다.", type: 4 },
+                { text: "옷장에 있는 옷들과 매치가 잘 되는지, 가격표와 소재를 꼼꼼히 확인하고 산다.", type: 5 }
+            ]
+        },
+        {
+            q: "9. 노래방이나 인생네컷 등 친구들과 놀러 다닐 때 지출 습관은?",
+            options: [
+                { text: "기분이 너무 좋으면 계획에 없던 다음 코스까지 내가 먼저 가자고 제안하며 돈을 쓴다.", type: 1 },
+                { text: "사진을 찍거나 놀 때 내가 가장 돋보이고 멋있어 보이는 유료 옵션을 골라 지출한다.", type: 2 },
+                { text: "노는 분위기에 취해 오늘 쓸 수 있는 돈의 한계를 잊고 지갑의 전 재산을 탈탈 쓴다.", type: 3 },
+                { text: "친구들이 '요즘 포즈는 이거야', '이 프레임으로 찍어야 해'라고 하면 그대로 돈을 지불한다.", type: 4 },
+                { text: "오늘 놀기 위해 집을 나서기 전 약속한 금액을 딱 정해두고 그 안에서만 즐긴다.", type: 5 }
+            ]
+        },
+        {
+            q: "10. 용돈이 며칠 남지 않았는데 지갑에 돈이 부족한 상황이 생겼다면?",
+            options: [
+                { text: "'E라 모르겠다!' 남은 돈마저 소소하게 편의점 맛있는 것에 다 써버린다.", type: 1 },
+                { text: "돈이 없는 걸 들키기 싫어서 친구에게 무리하게 빌려서라도 체면을 차린다.", type: 2 },
+                { text: "부모님께 갖은 핑계를 대거나 떼를 써서 용돈을 추가로 타내어 지출을 이어간다.", type: 3 },
+                { text: "다른 친구들이 학원 끝나고 간식 먹으러 갈 때 소외되기 싫어 무작정 따라가서 빚을 진다.", type: 4 },
+                { text: "남은 일수와 남은 돈을 계산해서 하루 지출액을 맞추고, 불필요한 소비를 완전히 끊는다.", type: 5 }
+            ]
+        }
+    ];
+
+    const resultsData = {
+        1: {
+            title: "⚡ 충동소비형 ('번개 결제' 플레이어)",
+            desc: "물건을 보는 순간의 감정과 기분에 따라 즉흥적으로 구매하는 타입이에요! 쇼핑할 때 스트레스가 풀리는 느낌을 받지만, 정작 사고 나서 집 유턴 후 '내가 이걸 왜 샀지?' 하며 후회하는 일이 가장 많습니다.",
+            tip: "물건을 집기 전 딱 '3초만 숨을 고르세요'. '이게 한 달 뒤에도 나에게 꼭 필요할까?' 스스로 질문해보는 습관이 필요해요. 인터넷 쇼핑몰 장바구니에 넣어두고 다음 날 다시 확인하는 연습부터 시작해봐요!"
+        },
+        2: {
+            title: "✨ 과시소비형 ('강제 시선집중' 플레이어)",
+            desc: "물건의 원래 쓰임새나 기능보다 '남들이 나를 어떻게 바라볼까?', '내가 얼마나 멋져 보일까?'를 먼저 생각하는 타입입니다. 비싼 브랜드나 로고가 크게 박혀 과시할 수 있는 유행템을 선호해요.",
+            tip: "여러분의 진짜 멋과 자존감은 비싼 물건이 증명해 주지 않아요! '남의 눈'에 드는 소비가 아닌, 나에게 '진짜 만족과 실속'을 주는 소비가 무엇인지 진지하게 고민해보는 태도가 필요합니다."
+        },
+        3: {
+            title: "💸 과소비형 ('지갑 실종' 플레이어)",
+            desc: "자신의 용돈 한도를 깊게 생각하지 않고 가지고 있는 돈보다 지출을 항상 크게 하는 위험천만한 유형입니다! '어떻게든 되겠지' 하다가 월말마다 지갑이 텅 비어 부모님이나 친구 눈치를 보게 되기 쉽습니다.",
+            tip: "당장 '용돈 예산제'를 도입해야 해요! 일주일 단위로 사용할 수 있는 금액을 봉투나 별도 계좌에 쪼개어 담아두고, 그 주에 정해진 돈을 다 쓰면 어떤 일이 있어도 추가 지출을 하지 않는 단호함이 필요합니다."
+        },
+        4: {
+            title: "👥 모방소비형 ('나도 나도' 플레이어)",
+            desc: "유행에 뒤처지거나 친구 무리에서 소외될까 봐 두려워하는 성향이 커요. 정작 내 취향이 아닌데도 남들이 사는 '인싸템'이나 유행템을 숙제하듯이 그대로 따라 구매하는 경향이 강합니다.",
+            tip: "유행의 파도는 아주 금방 지나가 버려요. 남을 따라 지갑을 열기 전에 '이게 진짜 나에게 유용한가?' 나의 독립적인 취향과 필요성을 중심에 두는 연습을 하면 돈도 아끼고 개성도 찾을 수 있어요."
+        },
+        5: {
+            title: "🏅 합리적소비형 ('소비 마스터' 플레이어)",
+            desc: "축하합니다! 가격, 품질, 그리고 자신의 예산 상태를 종합적으로 고려하여 꼭 필요한 만큼만 계획적으로 소비하는 가장 이상적이고 현명한 경제 플레이어입니다. 전문가인 제가 봐도 완벽하네요!",
+            tip: "지금처럼 아주 훌륭하게 유지해 주세요! 다만 너무 10원, 100원 단위에 강박을 가져 스트레스를 받기보다는, 가끔은 열심히 생활하고 노력한 자기 자신을 위해 기분 좋은 작은 보상(선물)을 주는 유연함도 즐겨보세요."
+        }
+    };
+
+    let currentIdx = 0;
+    let selectedTypes = [];
+
+    function initQuiz() {
+        const container = document.getElementById('questionsContainer');
+        questions.forEach((qData, index) => {
+            const qCard = document.createElement('div');
+            qCard.className = `question-card ${index === 0 ? 'active' : ''}`;
+            qCard.id = `q-${index}`;
+
+            const title = document.createElement('div');
+            title.className = 'question-title';
+            title.innerText = qData.q;
+            qCard.appendChild(title);
+
+            const optionsList = document.createElement('ul');
+            optionsList.className = 'options-list';
+
+            qData.options.forEach(opt => {
+                const li = document.createElement('li');
+                li.className = 'option-item';
+                li.innerText = opt.text;
+                li.onclick = () => handleSelect(opt.type);
+                optionsList.appendChild(li);
+            });
+
+            qCard.appendChild(optionsList);
+            container.appendChild(qCard);
+        });
+        updateNavigation();
+    }
+
+    // 보기 선택 시 동작
+    function handleSelect(type) {
+        // 이미 해당 인덱스에 데이터가 있다면 덮어쓰고, 없으면 푸시
+        if (selectedTypes.length > currentIdx) {
+            selectedTypes[currentIdx] = type;
+        } else {
+            selectedTypes.push(type);
+        }
+        
+        const currentCard = document.getElementById(`q-${currentIdx}`);
+        currentCard.classList.remove('active');
+
+        currentIdx++;
+
+        if (currentIdx < questions.length) {
+            const nextCard = document.getElementById(`q-${currentIdx}`);
+            nextCard.classList.add('active');
+            updateNavigation();
+        } else {
+            showResult();
+        }
+    }
+
+    // ◀ 뒤로가기 버튼 클릭 시 동작 함수
+    function handleBack() {
+        if (currentIdx > 0) {
+            // 현재 활성화된 카드 숨기기
+            const currentCard = document.getElementById(`q-${currentIdx}`);
+            if (currentCard) currentCard.classList.remove('active');
+
+            // 인덱스 감소 후 이전 카드 보이기
+            currentIdx--;
+            const prevCard = document.getElementById(`q-${currentIdx}`);
+            prevCard.classList.add('active');
+
+            // 이전에 선택했던 데이터 제거 (다시 선택하도록 유도)
+            selectedTypes.pop();
+
+            updateNavigation();
+        }
+    }
+
+    // 진행 바 및 뒤로가기 버튼 유무 업데이트
+    function updateNavigation() {
+        // 프로그레스 바 갱신
+        const progress = document.getElementById('progress');
+        const percent = ((currentIdx + 1) / questions.length) * 100;
+        progress.style.width = `${percent}%`;
+
+        // 1번 문제가 아닐 때만 뒤로가기 버튼 표시
+        const btnBack = document.getElementById('btnBack');
+        if (currentIdx > 0) {
+            btnBack.style.display = 'inline-flex';
+        } else {
+            btnBack.style.display = 'none';
+        }
+    }
+
+    function showResult() {
+        document.getElementById('quizBox').style.display = 'none';
+        document.getElementById('introBox').style.display = 'none';
+        
+        const counts = {};
+        let maxType = 5; 
+        let maxCount = 0;
+
+        selectedTypes.forEach(t => {
+            counts[t] = (counts[t] || 0) + 1;
+            if (counts[t] > maxCount) {
+                maxCount = counts[t];
+                maxType = t;
+            }
+        });
+
+        const result = resultsData[maxType];
+        
+        document.getElementById('resultTitle').innerText = result.title;
+        document.getElementById('resultDesc').innerText = result.desc;
+        document.getElementById('resultTip').innerText = result.tip;
+        
+        document.getElementById('resultBox').style.display = 'block';
+    }
+
+    function restartQuiz() {
+        currentIdx = 0;
+        selectedTypes = [];
+        document.getElementById('questionsContainer').innerHTML = '';
+        document.getElementById('resultBox').style.display = 'none';
+        document.getElementById('quizBox').style.display = 'block';
+        document.getElementById('introBox').style.display = 'block';
+        initQuiz();
+    }
+
+    window.onload = initQuiz;
+</script>
+
+</body>
+</html>
